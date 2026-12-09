@@ -136,7 +136,7 @@ export class HeadlessAdapter implements DesignAdapter {
       handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
       args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
     try {
-      const context = await browser.newContext({ storageState: this.config.storageState, locale: 'en-US', viewport: { width: 1440, height: 1000 } });
+      const context = await browser.newContext({ storageState: this.config.storageState, locale: 'en-US', viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: this.config.ignoreHTTPS });
       await this.routeMcp(context);
       this.browser = browser; this.context = context;
       this.diagnostics.lifecycle('browser_started');

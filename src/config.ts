@@ -10,6 +10,7 @@ export interface Config {
   idleMs: number;
   diagnostics: boolean;
   maxWorkers: number;
+  ignoreHTTPS: boolean;
 }
 
 export function loadConfig(env = process.env): Config {
@@ -18,6 +19,7 @@ export function loadConfig(env = process.env): Config {
   if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname))) throw new Error('Use HTTPS, except for a loopback test site');
   const positive = (value: string | undefined, fallback: number) => { const n = Number(value || fallback); if (!Number.isSafeInteger(n) || n < 1000) throw new Error('Timeouts must be integers >= 1000'); return n; };
   if (env.PENPOT_DIAGNOSTICS !== undefined && !['true', 'false'].includes(env.PENPOT_DIAGNOSTICS)) throw new Error('PENPOT_DIAGNOSTICS must be true or false');
+  if (env.PENPOT_IGNORE_HTTPS_ERRORS !== undefined && !['true', 'false'].includes(env.PENPOT_IGNORE_HTTPS_ERRORS)) throw new Error('PENPOT_IGNORE_HTTPS_ERRORS must be true or false');
   const maxWorkers = Number(env.PENPOT_MAX_WORKERS || 2);
   if (!Number.isSafeInteger(maxWorkers) || maxWorkers < 1 || maxWorkers > 16) throw new Error('PENPOT_MAX_WORKERS must be an integer from 1 to 16');
   return {
@@ -30,5 +32,8 @@ export function loadConfig(env = process.env): Config {
     idleMs: positive(env.PENPOT_IDLE_MS, 600_000),
     diagnostics: env.PENPOT_DIAGNOSTICS !== 'false',
     maxWorkers,
+    // A self-hosted instance behind a local CA (e.g. caddy `tls internal`)
+    // needs the browser to accept its certificate. Off by default.
+    ignoreHTTPS: env.PENPOT_IGNORE_HTTPS_ERRORS === 'true',
   };
 }

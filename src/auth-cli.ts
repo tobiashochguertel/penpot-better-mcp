@@ -39,7 +39,7 @@ async function main() {
   let password = await hiddenPassword();
   const browser = await chromium.launch({ headless: true });
   try {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ ignoreHTTPSErrors: process.env.PENPOT_IGNORE_HTTPS_ERRORS === 'true' });
     await passwordLogin(context, url.origin, email, password);
     password = '';
     if (process.argv.includes('--enable-mcp')) await enableMcp(context, url.origin);
