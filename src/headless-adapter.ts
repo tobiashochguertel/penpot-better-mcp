@@ -137,6 +137,12 @@ export class HeadlessAdapter implements DesignAdapter {
       args: ['--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
     try {
       const context = await browser.newContext({ storageState: this.config.storageState, locale: 'en-US', viewport: { width: 1440, height: 1000 }, ignoreHTTPSErrors: this.config.ignoreHTTPS });
+      // Penpot's plugin UI loads a stylesheet from fonts.bunny.net in <head>,
+      // before its module script. On a host that cannot reach that CDN the
+      // request hangs, the stylesheet never settles, and Chromium never runs
+      // the plugin UI's script - the plugin then never connects. The gateway
+      // is headless and has no use for the webfont, so fail it fast.
+      await context.route(url => url.hostname.endsWith('fonts.bunny.net'), route => route.abort());
       await this.routeMcp(context);
       this.browser = browser; this.context = context;
       this.diagnostics.lifecycle('browser_started');
